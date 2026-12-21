@@ -7,6 +7,7 @@ using Soenneker.Utils.Process.Abstract;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Enumeration;
 using System.Threading;
 using System.Threading.Tasks;
 using Soenneker.Python.Util.Abstract;
@@ -126,29 +127,26 @@ public sealed class BuildLibraryUtil : IBuildLibraryUtil
 
     private async ValueTask CopyDirectoryExceptGit(string sourceDir, string destDir, CancellationToken cancellationToken = default)
     {
-        // 1. Recreate directory tree
-        List<string> dirs = await _directoryUtil.GetAllDirectoriesRecursively(sourceDir, cancellationToken);
-        foreach (string dir in dirs)
+        var entries = new FileSystemEnumerable<(string Path, bool IsDirectory)>(sourceDir,
+            static (ref FileSystemEntry entry) => (entry.ToFullPath(), entry.IsDirectory),
+            new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0, IgnoreInaccessible = false })
         {
-            if (dir.Contains($"{Path.DirectorySeparatorChar}.git{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
-                continue;
+            ShouldRecursePredicate = static (ref FileSystemEntry entry) => !entry.FileName.Equals(".git", StringComparison.OrdinalIgnoreCase),
+            ShouldIncludePredicate = static (ref FileSystemEntry entry) => !entry.IsDirectory || !entry.FileName.Equals(".git", StringComparison.OrdinalIgnoreCase)
+        };
 
-            string targetDir = dir.Replace(sourceDir, destDir, StringComparison.Ordinal);
-            await _directoryUtil.Create(targetDir, cancellationToken: cancellationToken);
-        }
-
-        // 2. Copy files
-        List<string> files = await _directoryUtil.GetFilesByExtension(sourceDir, "", true, cancellationToken);
-        foreach (string file in files)
+        foreach ((string path, bool isDirectory) in entries)
         {
-            if (file.Contains($"{Path.DirectorySeparatorChar}.git{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+            cancellationToken.ThrowIfCancellationRequested();
+            string target = Path.Join(destDir, path.AsSpan(sourceDir.Length));
+            if (isDirectory)
+            {
+                await _directoryUtil.Create(target, cancellationToken: cancellationToken);
                 continue;
+            }
 
-            string targetFile = file.Replace(sourceDir, destDir, StringComparison.Ordinal);
-            await _fileUtil.Copy(file, targetFile, true, cancellationToken).NoSync();
-
-            // normalise timestamp so PyInstaller’s .pyc headers are consistent
-            await _fileUtil.SetLastWriteTimeUtc(targetFile, _epochUtc, cancellationToken);
+            await _fileUtil.Copy(path, target, true, cancellationToken).NoSync();
+            await _fileUtil.SetLastWriteTimeUtc(target, _epochUtc, cancellationToken);
         }
     }
 }
