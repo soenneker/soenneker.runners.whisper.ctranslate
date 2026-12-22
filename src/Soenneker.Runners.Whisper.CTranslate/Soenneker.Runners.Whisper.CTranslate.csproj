@@ -42,11 +42,11 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.LoggerConfiguration" Version="11.0.1543" />
+        <PackageReference Include="Soenneker.Extensions.LoggerConfiguration" Version="11.0.1544" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2900" />
+        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2902" />
         <PackageReference Include="Soenneker.Python.Util" Version="11.0.604" />
-        <PackageReference Include="Soenneker.Python.Utils.File" Version="11.0.902" />
+        <PackageReference Include="Soenneker.Python.Utils.File" Version="11.0.904" />
     </ItemGroup>
     <ItemGroup>
     </ItemGroup>
