@@ -47,7 +47,7 @@
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
         <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2922" />
         <PackageReference Include="Soenneker.Python.Util" Version="11.0.614" />
-        <PackageReference Include="Soenneker.Python.Utils.File" Version="11.0.909" />
+        <PackageReference Include="Soenneker.Python.Utils.File" Version="11.0.910" />
     </ItemGroup>
     <ItemGroup>
     </ItemGroup>
